@@ -1,0 +1,10 @@
+-r requirements.txt
+pytest>=8
+pyinstaller>=6.5
+# 任意：ローカルNLPモデル（GiNZA）による氏名・企業名の検出強化（導入手順は docs/09 参照）
+# spacy>=3.7
+# ginza>=5.2
+# ja-ginza>=5.2
+# 任意：ローカルAI（llama.cpp）。導入手順は docs/09 の「E」
+# llama-cpp-python>=0.3
+markdown>=3.5

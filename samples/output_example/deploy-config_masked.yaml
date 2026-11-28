@@ -1,0 +1,13 @@
+# 架空のデプロイ設定
+app:
+  name: kks-order-system
+  owner: 利用者002
+  admin_email: user002@example.invalid
+servers:
+  - hostname: host001
+    ip: 192.0.2.2
+  - hostname: host002
+    ip: 2001:db8::3
+mid_server: mid001
+api_key: '********'
+slack_token: '********'

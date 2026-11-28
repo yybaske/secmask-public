@@ -1,0 +1,68 @@
+name: 不具合報告
+description: SecMask が正しく動かない・期待と違う結果になる場合
+title: "[不具合] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ご報告ありがとうございます。
+        **Issue は誰でも見られます。実際の機密情報・個人情報・業務資料・ログを貼り付けたり添付したりしないでください。**
+        再現には架空のデータ（例：山田 太郎、taro@example.com、192.0.2.10）をお使いください。
+
+        機密情報が伏せ字にならないのに「自動検証完了」と表示される、文書が外部へ送信される、などの
+        **セキュリティ上の問題は、この Issue ではなく SECURITY.md の方法**でご連絡ください。
+  - type: input
+    id: version
+    attributes:
+      label: SecMask の版
+      placeholder: "例：1.5.0（インストーラー版／ポータブル版）"
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Windows の版
+      options: ["Windows 11", "Windows 10", "その他"]
+    validations:
+      required: true
+  - type: dropdown
+    id: format
+    attributes:
+      label: 対象のファイル形式
+      multiple: true
+      options: ["Excel (.xlsx)", "Word (.docx)", "PowerPoint (.pptx)", "PDF", "CSV", "テキスト・Markdown", "JSON・XML・YAML", "ログ", "該当なし"]
+  - type: textarea
+    id: what
+    attributes:
+      label: 起きたこと
+      description: どの画面で、何をしたら、どうなったか
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期待していた動作
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 再現手順（架空のデータで）
+      placeholder: |
+        1. 次の内容のテキストファイルを作る：「担当：山田 太郎（03-1234-5678）」
+        2. 「社外共有用」で検出する
+        3. ...
+  - type: textarea
+    id: message
+    attributes:
+      label: 表示されたメッセージ
+      description: エラーメッセージの文章（機密情報が含まれていないか確認してから貼り付けてください）
+      render: text
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: 確認
+      options:
+        - label: 実際の機密情報・個人情報・業務資料を含めていません
+          required: true

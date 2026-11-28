@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "secmask"
+version = "1.5.0"
+description = "業務資料の個人情報・機密情報をローカルで検出・マスキング・再検証するツール"
+requires-python = ">=3.10"
+license = "AGPL-3.0-or-later"
+license-files = ["LICENSE", "LICENSES.md", "THIRD_PARTY_NOTICES.md"]
+readme = "README.md"
+dependencies = ["lxml>=5.2", "PyMuPDF>=1.24", "PySide6>=6.6", "PyYAML>=6.0", "Pillow>=10.0", "cryptography>=42"]
+
+[project.optional-dependencies]
+verify = ["openpyxl>=3.1", "python-docx>=1.1", "python-pptx>=0.6.23"]
+nlp = ["spacy>=3.7", "ginza>=5.2", "ja-ginza>=5.2"]
+llm = ["llama-cpp-python>=0.3"]
+dev = ["pytest>=8", "pyinstaller>=6.5"]
+
+[project.scripts]
+secmask = "secmask.cli:main"
+
+[project.gui-scripts]
+secmask-gui = "secmask.gui.app:main"
+
+[tool.setuptools.packages.find]
+include = ["secmask*"]
+
+# bandit（Python のセキュリティ静的解析）の設定。除外した項目は、確認の結果いずれも誤検知と判断したもの:
+#   B608: dashboard_data.py の SQL は、WHERE 句を固定の文字列だけで組み立て、値はすべて ? のプレースホルダで渡す。
+#         並べ替え列は許可リスト（_SORTS）で検証している
+#   B104: "0.0.0.0" は待ち受けではなく、検出結果から除外する値の比較
+#   B105: カテゴリ名・区切り文字列（"PASSWORD" 等）でありパスワードではない
+#   B311: random は通信の再試行間隔のゆらぎと抽出検査の標本選択に使うだけで、暗号用途ではない
+#   B404/B603: subprocess は Tesseract / Ollama を shell=False・引数リストで起動する
+[tool.bandit]
+exclude_dirs = ["tests", ".venv", "build", "dist"]
+skips = ["B608", "B104", "B105", "B311", "B404", "B603"]

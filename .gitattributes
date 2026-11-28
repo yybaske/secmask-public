@@ -1,0 +1,25 @@
+# 改行コードをリポジトリ内で統一する（Windows の core.autocrlf 設定による混在を防ぐ）
+* text=auto eol=lf
+
+# Windows のバッチファイルは CRLF（LF だと goto・ラベルが誤動作することがある）
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# バイナリ（差分・改行変換の対象外）
+*.png binary
+*.jpg binary
+*.ico binary
+*.pdf binary
+*.docx binary
+*.xlsx binary
+*.pptx binary
+*.xls binary
+*.zip binary
+*.exe binary
+*.gguf binary
+*.smpack binary
+*.gz binary
+
+# 文字コードが UTF-8 以外のサンプル（cp932 の CSV）は改行変換しない
+samples/input/*cp932*.csv -text
+samples/output_example/*cp932*.csv -text

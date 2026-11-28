@@ -1,0 +1,22 @@
+version: 2
+updates:
+  # Python の依存ライブラリ（requirements*.txt）
+  - package-ecosystem: pip
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    labels: ["dependencies"]
+    groups:
+      qt:
+        patterns: ["PySide6*", "shiboken6"]
+      aws:
+        patterns: ["boto3", "botocore", "s3transfer"]
+      pymupdf:
+        patterns: ["pymupdf*"]
+  # GitHub Actions（SHA 固定した Action の更新）
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    labels: ["dependencies"]

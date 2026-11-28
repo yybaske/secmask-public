@@ -1,0 +1,12 @@
+打合せメモ（2026年11月10日）
+出席者：架空商事株式会社 情報システム部 山田 太郎様、佐藤花子様、当社 鈴木一郎
+連絡先：taro.yamada@kakuu-shoji.example / 03-1234-5678 / 携帯 090-1111-2222
+住所：〒100-0001 東京都千代田区千代田9-9-9 架空ビル12F
+対象サーバー：prd-web-01（10.20.30.40）、DBサーバー db-sv02.kakuu-shoji.example
+管理画面：https://admin.kakuu-shoji.example/login?user=taro
+初期パスワード：P@ssw0rd!2026
+APIキー: AKIAIOSFODNN7EXAMPLE
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ0YXJvIn0.dBjftJeZ4CVPmB92K27uhbUJU1p1r_wW1gFWFOEjXk
+見積金額：￥12,800,000（税抜）
+共有フォルダ：\\fs01\営業部\架空商事\見積
+備考：佐藤様には後日連絡。案件番号 KKS-2026-0042

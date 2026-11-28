@@ -1,0 +1,12 @@
+# 実行に必要なライブラリ（バージョンは動作確認済みの下限）
+lxml>=5.2            # BSD  : Office内部XMLの安全な解析（外部実体無効化）
+PyMuPDF>=1.24        # AGPL-3.0 / 商用ライセンス : PDFの墨消し・再生成（ライセンス注意：docs/03 参照）
+PySide6>=6.6         # LGPL-3.0 : GUI（onedir配布で動的リンク）
+PyYAML>=6.0          # MIT  : YAML構文検証（safe_loadのみ使用）
+Pillow>=10.0         # MIT-CMU : 画像の塗りつぶし（OCR検出箇所）
+cryptography>=42     # Apache-2.0/BSD : 対応表の暗号化保存
+boto3>=1.35          # Apache-2.0 : Amazon Bedrock 連携（v1.4.0・任意機能。未導入でも AWS 以外は動作）
+# 以下は出力ファイルの「正常に開けるか」検証で使用（任意・未導入でも動作）
+openpyxl>=3.1        # MIT
+python-docx>=1.1     # MIT
+python-pptx>=0.6.23  # MIT

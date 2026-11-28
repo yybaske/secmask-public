@@ -1,0 +1,21 @@
+{
+  "environment": "production",
+  "tenant_id": "3f2b8c1e-9d4a-4b7e-8f61-2a5c9e0d7b13",
+  "database": {
+    "host": "db-sv02.kakuu-shoji.example",
+    "user": "sales_app",
+    "password": "Db#Pass-7788"
+  },
+  "oauth": {
+    "client_id": "kks-portal",
+    "client_secret": "q8Zr2Lm4Vx9Tb7Ny1Kc5Hd3Fp6Gs0Ja",
+    "refresh_token": "rt_4f9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c"
+  },
+  "contact": {
+    "name": "山田 太郎",
+    "email": "taro.yamada@kakuu-shoji.example",
+    "tel": "03-1234-5678"
+  },
+  "mac": "00:1A:2B:3C:4D:5E",
+  "log_path": "C:\\Users\\yamada\\AppData\\Local\\KKS\\app.log"
+}

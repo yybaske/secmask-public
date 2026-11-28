@@ -1,0 +1,32 @@
+name: 機能要望
+description: 新しい機能や改善の提案
+title: "[要望] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ご提案ありがとうございます。**実際の機密情報・業務資料は含めないでください。**
+  - type: textarea
+    id: problem
+    attributes:
+      label: 困っていること・実現したいこと
+      placeholder: "例：社内で使っている社員番号の形式（AB-123456）を自動で見つけてほしい"
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: こうなるとよい（案）
+  - type: textarea
+    id: example
+    attributes:
+      label: 例（架空のデータで）
+      render: text
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: 確認
+      options:
+        - label: 実際の機密情報・個人情報・業務資料を含めていません
+          required: true

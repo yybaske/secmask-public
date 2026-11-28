@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<unload unload_date="2026-11-01 10:00:00">
+  <incident action="INSERT_OR_UPDATE">
+    <number>INC0012345</number>
+    <sys_id>00000000000000000000000000000002</sys_id>
+    <caller_id display_value="利用者003">user001</caller_id>
+    <short_description>企業001 販売管理システムにログインできない</short_description>
+    <description>ユーザー user003@example.invalid から連絡。端末IP 192.0.2.4、MID Server名: mid001</description>
+    <sys_domain>domain001</sys_domain>
+    <sys_scope>x_scope001</sys_scope>
+    <table_name>incident</table_name>
+  </incident>
+</unload>

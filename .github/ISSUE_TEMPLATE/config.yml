@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: セキュリティ上の問題の報告（非公開）
+    url: https://docs.github.com/ja/code-security/security-advisories/guidance-on-reporting-and-writing-information-about-vulnerabilities/privately-reporting-a-security-vulnerability
+    about: 脆弱性や「機密情報が伏せ字にならないのに自動検証完了と表示される」などの重大な問題は、リポジトリの Security タブ →「Report a vulnerability」から非公開で報告してください。

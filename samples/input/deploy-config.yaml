@@ -1,0 +1,13 @@
+# 架空のデプロイ設定
+app:
+  name: kks-order-system
+  owner: 佐藤 花子
+  admin_email: hanako.sato@kakuu-shoji.example
+servers:
+  - hostname: prd-app-03
+    ip: 10.20.30.41
+  - hostname: prd-app-04
+    ip: fd12:3456:789a::10
+mid_server: KKS-MID-TOKYO01
+api_key: sk-proj-AbCdEf1234567890GhIjKlMnOpQrStUv
+slack_token: xoxb-123456789012-abcdefghijklmnop

@@ -1,0 +1,35 @@
+# ---- Python・開発環境
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+.idea/
+.vscode/
+
+# ---- ビルド成果物（build\build_windows.bat・PyInstaller・Inno Setup が生成）
+dist/
+build/work/
+
+# ---- 生成データ（samples/generate_log_samples.py・tools/eval_log_masking.py が生成）
+samples/logs/
+masked_output/
+
+# ---- 実行時に作られるファイル（設定フォルダの外に作られた場合の保険）
+history.db
+usage.json
+*.tmp
+
+# ---- AWS 認証情報・秘密鍵・ローカル設定は絶対にコミットしない
+.aws/
+*.pem
+*.key
+.env
+.env.*
+
+# ---- OS・Office の一時ファイル
+Thumbs.db
+desktop.ini
+.DS_Store
+~$*

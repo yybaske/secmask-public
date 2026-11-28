@@ -1,0 +1,7 @@
+# tools/audit_public_tree.py の除外リスト（正規表現。「相対パス:種類:値」に対して検索する）
+# 追加するのは、内容を確認して架空のデータだと判断したものだけにすること。
+
+# 検出テスト用の架空の PEM（2 行だけの無効な鍵。実在の鍵ではない）
+^samples/generate_samples\.py:private_key:
+^samples/input/README_接続手順\.md:private_key:
+^tests/test_detection\.py:private_key:

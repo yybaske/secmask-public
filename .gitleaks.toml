@@ -1,0 +1,20 @@
+# gitleaks の設定：既定のルールに加え、検出テスト用の「架空の」鍵・パスワードを含むファイルだけを除外する。
+# ここに追加するのは、架空データであることを確認したファイルに限ること。
+title = "SecMask gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Fictional secrets used as detection test fixtures and documentation examples"
+paths = [
+  '''^tests/''',
+  '''^samples/''',
+  '''^evaluation/''',
+  '''^tools/eval_[a-z_]+\.py$''',
+  '''^docs/0[78]_.*\.md$''',
+]
+regexes = [
+  '''AKIAIOSFODNN7EXAMPLE''',
+  '''wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY''',
+]

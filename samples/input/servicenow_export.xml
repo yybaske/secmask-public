@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<unload unload_date="2026-11-01 10:00:00">
+  <incident action="INSERT_OR_UPDATE">
+    <number>INC0012345</number>
+    <sys_id>9f8e7d6c5b4a39281706f5e4d3c2b1a0</sys_id>
+    <caller_id display_value="山田 太郎">taro.yamada</caller_id>
+    <short_description>架空商事 販売管理システムにログインできない</short_description>
+    <description>ユーザー taro.yamada@kakuu-shoji.example から連絡。端末IP 10.20.30.99、MID Server名: KKS-MID-TOKYO01</description>
+    <sys_domain>kakuu_shoji_domain</sys_domain>
+    <sys_scope>x_kks_asset_mgmt</sys_scope>
+    <table_name>incident</table_name>
+  </incident>
+</unload>

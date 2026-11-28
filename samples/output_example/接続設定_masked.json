@@ -1,0 +1,21 @@
+{
+  "environment": "production",
+  "tenant_id": "tenant001",
+  "database": {
+    "host": "host001.example.invalid",
+    "user": "user002",
+    "password": "********"
+  },
+  "oauth": {
+    "client_id": "kks-portal",
+    "client_secret": "********",
+    "refresh_token": "********"
+  },
+  "contact": {
+    "name": "利用者003",
+    "email": "user003@example.invalid",
+    "tel": "000-0000-0002"
+  },
+  "mac": "00:00:5E:00:53:01",
+  "log_path": "path002"
+}
