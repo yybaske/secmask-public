@@ -54,9 +54,8 @@
 - インストーラー：新しい AppId・インストール先「SecMask 1.5」。v1.3.x・v1.4.x と並べてインストールできる。
 
 ### 旧バージョンへの戻し方
-- v1.4.0（`Downloads\secmask_v1.4.0`・`%APPDATA%\SecMask-1.4`）、v1.3.4（`Downloads\secmask_v1.3.4`・`%APPDATA%\SecMask`）のソース・設定・インストールは v1.5.0 で変更していない。そのまま起動すれば従来どおり使える。
+- v1.4.x（設定 `%APPDATA%\SecMask-1.4`）・v1.3.x（設定 `%APPDATA%\SecMask`）の設定とインストールは v1.5.0 で変更しない。そのまま起動すれば従来どおり使える。
 - v1.5.0 は「アプリと機能」から「SecMask 機密情報マスキングツール 1.5」をアンインストールする。履歴を含む設定は `%APPDATA%\SecMask-1.5`（不要なら削除）。
-- ソースの差分：`secmask_v1.5.0\secmask` で `git diff v1.4.0-base`。
 
 ## v1.4.0（2026-11-28）
 
@@ -117,10 +116,9 @@
 - 予算超過は呼び出し前の見積もりで判定し、実績は Bedrock 応答の usage で記録する。単価未登録のモデルは安全側（高め）で見積もる。
 
 ### 旧バージョンへの戻し方
-- v1.3.4 のソース（`Downloads\secmask_v1.3.4`）・設定（`%APPDATA%\SecMask`）・インストール（`%LOCALAPPDATA%\Programs\SecMask`）は v1.4.0 で変更していない。
-  v1.3.4 をそのまま起動すれば従来どおり使える。v1.4.0 は「アプリと機能」から「SecMask 機密情報マスキングツール 1.4」をアンインストールする。
+- v1.3.x の設定（`%APPDATA%\SecMask`）・インストール（`%LOCALAPPDATA%\Programs\SecMask`）は v1.4.0 で変更しない。
+  v1.3.x をそのまま起動すれば従来どおり使える。v1.4.0 は「アプリと機能」から「SecMask 機密情報マスキングツール 1.4」をアンインストールする。
 - v1.4.0 の設定を移行直後の状態に戻す場合は、`%APPDATA%\SecMask-1.4\settings.v1.3-backup.json` を `settings.json` にコピーする。
-- ソースの差分：`secmask_v1.4.0\secmask` で `git diff v1.3.4-base`（タグ `v1.3.4-base` が v1.3.4 の土台）。
 
 ## v1.3.4 以前
 README.md の「更新履歴」を参照。
