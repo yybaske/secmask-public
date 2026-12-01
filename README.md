@@ -63,7 +63,7 @@ SecMask は、こうした情報を **自動で見つけ**、**利用者が確�
 ダウンロードしたファイルが改ざんされていないかは、Releases の `SHA256SUMS.txt` と照合して確認できます。
 
 ```powershell
-Get-FileHash .\SecMask-Setup-1.5.0.exe -Algorithm SHA256
+Get-FileHash .\SecMask-Setup-1.6.0.exe -Algorithm SHA256
 ```
 
 ## 基本的な使い方

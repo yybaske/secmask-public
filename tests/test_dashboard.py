@@ -378,6 +378,25 @@ def test_config_migration_from_v14(tmp_path, monkeypatch):
     (old14 / "usage.json").write_text("{}", encoding="utf-8")
     before = (old14 / "settings.json").read_bytes()
     new = C.default_config_dir()
-    assert new == tmp_path / "SecMask-1.5" and (new / "settings.json").exists()
+    assert new == tmp_path / "SecMask-1.6" and (new / "settings.json").exists()
     assert "SecMask-1.4" in (new / "MIGRATED_FROM.txt").read_text(encoding="utf-8")
     assert (old14 / "settings.json").read_bytes() == before                 # 旧版の設定は変更しない
+
+
+def test_config_migration_prefers_v15_over_v14(tmp_path, monkeypatch):
+    from secmask.core import config as C
+    monkeypatch.delenv("SECMASK_CONFIG_DIR", raising=False)
+    monkeypatch.setenv("APPDATA", str(tmp_path))
+    old14, old15 = tmp_path / "SecMask-1.4", tmp_path / "SecMask-1.5"
+    C.ConfigStore(old14).save()
+    s15 = C.ConfigStore(old15)
+    s15.settings["ui"]["font_scale"] = 1.25
+    s15.save()
+    (old15 / "history.db").write_bytes(b"dummy")
+    before = (old15 / "settings.json").read_bytes()
+    new = C.default_config_dir()
+    assert new == tmp_path / "SecMask-1.6"
+    assert "SecMask-1.5" in (new / "MIGRATED_FROM.txt").read_text(encoding="utf-8")  # 直前の版（1.5）を優先
+    assert C.ConfigStore(new).settings["ui"]["font_scale"] == 1.25
+    assert (new / "history.db").exists()                                    # 処理履歴も引き継ぐ
+    assert (old15 / "settings.json").read_bytes() == before                 # 旧版の設定は変更しない

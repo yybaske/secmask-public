@@ -173,7 +173,8 @@ def legacy_config_dir() -> Path:
     return Path.home() / ".config" / "secmask"
 
 
-CONFIG_SUFFIX = "-1.5"  # v1.5.0 専用の設定フォルダ（%APPDATA%\SecMask-1.5）
+CONFIG_SUFFIX = "-1.6"  # v1.6.x 専用の設定フォルダ（%APPDATA%\SecMask-1.6）
+PREVIOUS_SUFFIXES = ("-1.5", "-1.4")  # 初回起動時に設定を引き継ぐ旧版（新しい順。最後に v1.3.x の SecMask を見る）
 PORTABLE_MARKER = "portable.txt"  # ポータブル版（ZIP）の実行ファイルと同じフォルダに置く目印
 
 
@@ -193,9 +194,9 @@ def portable_config_dir(exe_dir: Path | None = None) -> Path | None:
 
 
 def default_config_dir() -> Path:
-    """この版の設定フォルダ。旧版（v1.4.x / v1.3.x）と別にし、新版の起動で旧版の設定・辞書・履歴が変わらないようにする。
+    """この版の設定フォルダ。旧版（v1.5.x / v1.4.x / v1.3.x）と別にし、新版の起動で旧版の設定・辞書・履歴が変わらないようにする。
 
-    初回起動時は、直前の版（v1.4 → なければ v1.3）の設定を複製する（旧フォルダは読み取りのみ）。
+    初回起動時は、直前の版（v1.5 → v1.4 → v1.3 の順で最初に見つかったもの）の設定を複製する（旧フォルダは読み取りのみ）。
     """
     env = os.environ.get("SECMASK_CONFIG_DIR")
     if env:
@@ -205,7 +206,7 @@ def default_config_dir() -> Path:
         return portable          # ポータブル版：%APPDATA% を読み書きしない（インストーラー版と競合しない）
     legacy = legacy_config_dir()
     new = legacy.parent / (legacy.name + CONFIG_SUFFIX)
-    for old in (legacy.parent / (legacy.name + "-1.4"), legacy):
+    for old in [legacy.parent / (legacy.name + s) for s in PREVIOUS_SUFFIXES] + [legacy]:
         if (old / "settings.json").exists():
             migrate_legacy_config(old, new)
             break

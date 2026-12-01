@@ -1,25 +1,25 @@
 ﻿; ============================================================
 ;  SecMask インストーラー定義（Inno Setup 6）
 ;  作成: build\build_windows.bat（Inno Setup がある場合に自動実行）
-;        または  "%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe" /DAppVersion=1.5.0 installer\secmask.iss
+;        または  "%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe" /DAppVersion=1.6.0 installer\secmask.iss
 ;  方針:
-;   - 管理者権限は不要（ユーザーごとのインストール。%LOCALAPPDATA%\Programs\SecMask 1.5）
+;   - 管理者権限は不要（ユーザーごとのインストール。%LOCALAPPDATA%\Programs\SecMask 1.6）
 ;   - 画面は日本語。スタートメニュー・デスクトップ・「送る」メニューにショートカット
 ;   - インターネット接続は不要。インストーラー自身は通信しない
 ;     （アプリは、利用者が設定で許可し、送信確認画面で許可した場合のみ Amazon Bedrock と通信する）
-;   - アンインストール時、設定（%APPDATA%\SecMask-1.5）は既定で残す（確認して削除可能）
-;   - v1.5.0 は v1.4.x・v1.3.x と別の AppId・インストール先・設定フォルダを使い、並べてインストールできる
+;   - アンインストール時、設定（%APPDATA%\SecMask-1.6）は既定で残す（確認して削除可能）
+;   - v1.6.x は v1.5.x・v1.4.x・v1.3.x と別の AppId・インストール先・設定フォルダを使い、並べてインストールできる
 ;     （旧版のインストール・設定・履歴は変更しない）
 ; ============================================================
 #ifndef AppVersion
-  #define AppVersion "1.5.0"
+  #define AppVersion "1.6.0"
 #endif
-#define AppName "SecMask 1.5"
-#define AppJaName "SecMask 機密情報マスキングツール 1.5"
+#define AppName "SecMask 1.6"
+#define AppJaName "SecMask 機密情報マスキングツール 1.6"
 
 [Setup]
-; v1.3.x（{6C1F3B0E-...}）・v1.4.x（{B7E2A4C9-...}）とは別の AppId（旧版に影響しないようにする）
-AppId={{4E8D2B71-9C35-4A60-B1F7-6D2C8E5A9F13}
+; v1.3.x（{6C1F3B0E-...}）・v1.4.x（{B7E2A4C9-...}）・v1.5.x（{4E8D2B71-...}）とは別の AppId（旧版に影響しないようにする）
+AppId={{CAD60A1F-3C75-4FEB-A96C-BF2ADFBB98EA}
 AppName={#AppJaName}
 AppVersion={#AppVersion}
 AppVerName={#AppJaName} {#AppVersion}
@@ -79,7 +79,7 @@ var
 begin
   if CurUninstallStep = usPostUninstall then
   begin
-    Cfg := ExpandConstant('{userappdata}\SecMask-1.5');  // v1.5 専用の設定・履歴（旧版の設定は削除しない）
+    Cfg := ExpandConstant('{userappdata}\SecMask-1.6');  // v1.6 専用の設定・履歴（旧版の設定は削除しない）
     if DirExists(Cfg) then
       // サイレントアンインストール（/SUPPRESSMSGBOXES）時は確認せず「いいえ」（設定を残す）とする
       if SuppressibleMsgBox('SecMask の設定（ルール・辞書・プロファイル・ログ）も削除しますか？' + #13#10 +
