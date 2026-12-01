@@ -102,6 +102,31 @@ Releases の配布ファイルにコード署名がない場合、Windows SmartS
 
 各リリースが署名済みかどうかは、リリースノートに記載します。
 
+## Code signing policy
+
+> 現在の配布ファイル（v1.6.0 まで）は未署名です。SignPath Foundation の無償コード署名を申請予定で、以下は署名を導入した後の方針です。
+
+Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+
+- 署名されたファイルの発行元（署名者）は「SignPath Foundation」と表示されます。
+- 署名するのは、このリポジトリのソースコードから GitHub Actions（GitHub ホストのランナー）でビルドした配布ファイルだけです。手元でビルドしたファイルには署名しません。
+- 署名は、リリースごとに承認者が内容を確認して手動で承認した場合だけ行います。
+
+**チームの役割**
+
+| 役割 | 担当 |
+|---|---|
+| Committers and reviewers（コミット・レビュー） | [@yybaske](https://github.com/yybaske) |
+| Approvers（署名の承認） | [@yybaske](https://github.com/yybaske) |
+
+外部からの変更（Pull Request）は、すべてレビューしてから取り込みます。
+
+**Privacy policy**
+
+This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
+
+（任意機能のクラウド AI（Amazon Bedrock）は初期状態で無効で、利用者が設定で有効にし、送信内容の確認画面で許可した場合だけ通信します。詳しくは [PRIVACY.md](PRIVACY.md) を参照してください。）
+
 ## 利用上の注意事項
 
 - **「✔ 自動検証完了」は、機密情報が完全に取り除かれたことを保証するものではありません。** SecMask の検出ルールで再検査した範囲で見つからなかったという意味です。共有する前に、必ず内容を目で確認してください。
