@@ -17,7 +17,27 @@ from .report import write_csv, write_html, write_json
 from .verify import DISCLAIMER
 
 
+def ensure_unicode_output(streams=None) -> None:
+    """出力先が日本語を表せない文字コード（英語版 Windows でパイプ・ファイルへ出力した場合の cp1252 等）なら UTF-8 に切り替える。
+
+    切り替えないと、日本語を print した時点で UnicodeEncodeError になり CLI が異常終了する。
+    日本語を表せる文字コード（cp932・UTF-8・コンソール）の場合は何もしない。
+    """
+    for s in streams if streams is not None else (sys.stdout, sys.stderr):
+        enc = getattr(s, "encoding", None)
+        if not enc or not hasattr(s, "reconfigure"):
+            continue
+        try:
+            "機密情報".encode(enc)
+        except (UnicodeEncodeError, LookupError):
+            try:
+                s.reconfigure(encoding="utf-8", errors="replace")
+            except (OSError, ValueError):
+                pass
+
+
 def main(argv=None) -> int:
+    ensure_unicode_output()
     ap = argparse.ArgumentParser(prog="secmask", description="機密情報マスキングツール（CLI）")
     ap.add_argument("command", choices=["scan", "mask", "profiles"], help="scan=検出のみ / mask=マスキング＋検証 / profiles=一覧")
     ap.add_argument("inputs", nargs="*", help="ファイルまたはフォルダ")

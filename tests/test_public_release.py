@@ -107,3 +107,26 @@ def test_license_files_present():
         assert (ROOT / "licenses" / f).stat().st_size > 5000
     for f in ("THIRD_PARTY_NOTICES.md", "LICENSES.md", "PRIVACY.md", "SECURITY.md", "CONTRIBUTING.md", "CHANGELOG.md"):
         assert (ROOT / f).exists(), f
+
+
+def test_cli_output_on_non_japanese_codepage(tmp_path):
+    """英語版 Windows でパイプ・ファイルへ出力した場合（cp1252）でも、CLI が日本語の出力で異常終了しない。"""
+    import os
+    import subprocess
+    env = dict(os.environ, PYTHONIOENCODING="cp1252", SECMASK_CONFIG_DIR=str(tmp_path / "cfg"))
+    env.pop("PYTHONUTF8", None)
+    r = subprocess.run([sys.executable, "-X", "utf8=0", "-m", "secmask", "profiles"], cwd=ROOT, env=env,
+                       capture_output=True, timeout=120)
+    assert r.returncode == 0, r.stderr.decode("utf-8", "replace")
+    assert "社外共有用" in r.stdout.decode("utf-8")
+
+
+def test_ensure_unicode_output_keeps_japanese_capable_streams():
+    import io
+    from secmask.cli import ensure_unicode_output
+    cp1252 = io.TextIOWrapper(io.BytesIO(), encoding="cp1252")
+    cp932 = io.TextIOWrapper(io.BytesIO(), encoding="cp932")
+    ensure_unicode_output([cp1252, cp932])
+    assert cp1252.encoding.lower().replace("-", "") == "utf8"
+    assert cp932.encoding == "cp932"                              # 日本語を表せる文字コードはそのまま
+
