@@ -14,9 +14,16 @@ updates:
         patterns: ["boto3", "botocore", "s3transfer"]
       pymupdf:
         patterns: ["pymupdf*"]
-  # GitHub Actions（SHA 固定した Action の更新）
+    ignore:
+      # botocore が python-dateutil<3.0.0 を要求するため、3.x へは上げられない（botocore が対応したら外す）
+      - dependency-name: python-dateutil
+        update-types: ["version-update:semver-major"]
+  # GitHub Actions（SHA 固定した Action の更新）。1 つのプルリクエストにまとめて、相互の組み合わせ（upload/download-artifact 等）を一緒に検査する
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
       interval: weekly
     labels: ["dependencies"]
+    groups:
+      actions:
+        patterns: ["*"]
