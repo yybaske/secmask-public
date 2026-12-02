@@ -53,7 +53,7 @@ LIGHT = Palette(
     bg="#f3f5f9", surface="#ffffff", surface2="#f7f9fc", text="#0f172a", muted="#475569",
     border="#e2e8f0", border_input="#8794a8",
     primary="#2563eb", primary_hover="#1d4ed8", primary_soft="#eef4ff", on_primary="#ffffff",
-    focus="#0f172a", selection="#dbe7ff",
+    focus="#0f172a", selection="#c9dbff",
     danger="#b42318", warn="#b54708", ok="#067647", info="#175cd3",
     danger_bg="#fef3f2", warn_bg="#fffaeb", ok_bg="#ecfdf3", info_bg="#eff6ff",
     scroll="#c5cdd8", shadow=True, mark_mask_bg="#fde68a", mark_keep_bg="#e2e8f0",
@@ -196,6 +196,12 @@ QTreeView:focus, QTreeWidget:focus, QTableView:focus, QTableWidget:focus, QListW
 QTreeView::item, QListWidget::item, QTableView::item {{ padding: {px(6)}px {px(4)}px; border: none; }}
 QTreeView::item:hover, QListWidget::item:hover {{ background: {p.surface2}; }}
 QTreeView::item:selected, QListWidget::item:selected, QTableView::item:selected {{ background: {p.selection}; color: {p.text}; }}
+QTreeView::item:selected:!active, QListWidget::item:selected:!active, QTableView::item:selected:!active {{ background: {p.selection}; color: {p.text}; }}
+QTreeView::branch:selected {{ background: {p.selection}; }}
+QFrame[role="selbar"] {{ background: {p.surface2}; border: 1px dashed {p.border_input}; border-radius: {px(10)}px; }}
+QFrame[role="selbar"][active="true"] {{ background: {p.primary_soft}; border: 2px solid {p.primary}; }}
+QFrame[role="selbar"] QLabel[role="selinfo"] {{ color: {p.muted}; }}
+QFrame[role="selbar"][active="true"] QLabel[role="selinfo"] {{ color: {p.text}; font-weight: 700; }}
 QHeaderView {{ background: {p.surface}; border: none; }}
 QHeaderView::section {{ background: {p.surface}; color: {p.muted}; padding: {px(8)}px {px(6)}px; border: none;
     border-bottom: 1px solid {p.border}; font-weight: 700; font-size: {sm}pt; }}

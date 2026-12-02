@@ -158,7 +158,7 @@ def test_change_method_button(store, tmp_path):
     cmb.setCurrentIndex(cmb.findText(Method.DELETE.value))
     messages = []
     page = SimpleNamespace(cmb_method=cmb, win=SimpleNamespace(job=job), _selected_ids=lambda: ids,
-                           _refresh_texts=lambda: None,
+                           _refresh_texts=lambda: None, _reveal_selection=lambda: None,
                            banner=SimpleNamespace(show_message=lambda kind, msg: messages.append((kind, msg))))
     ReviewPage._change_method(page)
     assert messages and messages[-1][0] == "ok" and Method.DELETE.value in messages[-1][1]
@@ -196,6 +196,37 @@ def test_bulk_actions_need_highlighted_rows():
     assert ReviewPage._selected_ids(page) == []
     b.setSelected(True)
     assert ReviewPage._selected_ids(page) == [2, 3]
+
+
+def test_review_selection_bar_flow(store, tmp_path):
+    """確認画面：最初は何も選ばれていない → 分類の行を選ぶと選択バーに内容が出る → 一括変更しても選択が残る（v1.6.2）。"""
+    pytest.importorskip("PySide6")
+    import os
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    from PySide6.QtWidgets import QApplication
+    from secmask.core.models import Method
+    from secmask.gui.app import MainWindow
+    QApplication.instance() or QApplication([])
+    w = MainWindow(store)
+    w.job = _scanned_job(store, tmp_path)
+    w.review.preview.set_job(w.job)
+    w.review.load()
+    rv = w.review
+    assert rv.tree.selectedItems() == []                       # 先頭の行を勝手に選択しない
+    assert not rv.btn_method.isEnabled() and "行をクリック" in rv.sel_label.text()
+    group = next(rv.tree.topLevelItem(i) for i in range(rv.tree.topLevelItemCount())
+                 if rv.tree.topLevelItem(i).text(0).startswith("メールアドレス"))
+    group.setSelected(True)
+    assert rv.btn_method.isEnabled() and "選択中：メールアドレス" in rv.sel_label.text()
+    rv.cmb_method.setCurrentIndex(rv.cmb_method.findText(Method.DELETE.value))
+    rv._change_method()
+    assert group.isSelected()                                  # 操作のあとも選択したまま
+    ids = group.data(0, 0x0100 + 1)
+    assert all(f.method is Method.DELETE for f in w.job.all_findings() if f.id in ids)
+    rv.search.setText("taro")                                  # 絞り込みで作り直しても選択を保つ
+    rv.rebuild()
+    assert any(it.text(0).startswith("メールアドレス") for it in rv.tree.selectedItems())
+    w.close()
 
 
 def test_ensure_unicode_output_keeps_japanese_capable_streams():

@@ -204,7 +204,7 @@ class MainWindow(QMainWindow):
         for w in self.findChildren(Card):
             elevate(w)
         self.stepper.update()
-        self.review.set_compact(scale >= 1.4 or self.width() < 1360)
+        self.review.set_compact(scale >= 1.4 or self.width() < self.COMPACT_WIDTH)
         if self.job.scanned:
             self.review.rebuild()
 
@@ -219,6 +219,8 @@ class MainWindow(QMainWindow):
     # 既定の大きさ（画面に収まらない場合は作業領域に合わせて縮める）
     DEFAULT_SIZE = (1360, 900)
     MIN_SIZE = (980, 640)
+    # これより狭いときは、確認画面の一覧と詳細を上下に並べる（一般的なノート PC の幅では左右に並べる, v1.6.2）
+    COMPACT_WIDTH = 1100
 
     def _fit_to_screen(self) -> None:
         """初期ウィンドウを画面（タスクバーを除く作業領域）に収まる大きさにして中央に置く。"""
@@ -271,7 +273,10 @@ class MainWindow(QMainWindow):
         super().resizeEvent(e)
         if hasattr(self, "review"):
             scale = float(self.store.settings.get("ui", {}).get("font_scale", 1.0))
-            self.review.set_compact(scale >= 1.4 or self.width() < 1360)
+            self.review.set_compact(scale >= 1.4 or self.width() < self.COMPACT_WIDTH)
+        if hasattr(self, "sub_title"):
+            # 狭い画面では、ヘッダーの説明文を隠して手順表示（ステッパー）が欠けないようにする（v1.6.2）
+            self.sub_title.setVisible(self.width() >= 1180)
 
     def show_help(self):
         box = QMessageBox(self)

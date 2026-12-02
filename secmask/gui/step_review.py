@@ -94,108 +94,136 @@ class ReviewPage(QWidget):
         self._search_timer.setInterval(300)
         self._search_timer.timeout.connect(self.rebuild)
         self._file = ""
+        # v1.6.2 デザイン見直し：
+        #   - ページ全体をスクロールさせない（一覧・操作・詳細が常に画面内に収まる）
+        #   - 一覧のすぐ上に「選択バー」を置き、何を選んでいるかと一括操作を常に表示する
+        #   - 見出し・概要・絞り込みを詰めて、一覧の表示領域を広くする
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
-        from PySide6.QtWidgets import QScrollArea
-        scroll = QScrollArea()
-        scroll.setWidgetResizable(True)
-        body = QWidget()
-        body_lay = QVBoxLayout(body)
-        body_lay.setContentsMargins(0, 0, 0, 0)
-        scroll.setWidget(body)
+        outer.setSpacing(0)
         top = QVBoxLayout()
-        top.setContentsMargins(28, 16, 28, 6)
-        self.title = heading("見つかった機密情報を確認してください")
-        top.addWidget(self.title)
-        self.summary = QLabel("")
-        self.summary.setWordWrap(True)
-        self.summary.setProperty("role", "big")
-        top.addWidget(self.summary)
+        top.setContentsMargins(28, 14, 28, 8)
+        top.setSpacing(8)
+        head = QHBoxLayout()
+        head.setSpacing(10)
+        self.title = heading("見つかった情報を確認")
+        head.addWidget(self.title)
+        head.addStretch()
+        # 概要：数値をピル（小さな札）で並べる。色だけでなく記号＋文字で示す
+        self.pill_total = QLabel("")
+        self.pill_on = QLabel("")
+        self.pill_crit = QLabel("")
+        self.pill_review = QLabel("")
+        for lab, role in ((self.pill_total, "pill-muted"), (self.pill_on, "pill-info"),
+                          (self.pill_crit, "pill-danger"), (self.pill_review, "pill-warn")):
+            lab.setProperty("role", role)
+            head.addWidget(lab)
+        top.addLayout(head)
+        self.summary = QLabel("")          # 読み上げ用・テスト用の文章（画面には出さない）
+        self.summary.setVisible(False)
         self.instructions = muted("チェックが付いているものがマスキングされます。機密ではないものはチェックを外してください。"
-                                  "同じ文字列は1行にまとめて表示しています（Space キーでチェックの切り替え）。")
+                                  "行をクリックして選ぶと、上の選択バーでまとめて変更できます。")
         top.addWidget(self.instructions)
         self.banner = Banner()
         top.addWidget(self.banner)
 
         tools = QHBoxLayout()
+        tools.setSpacing(8)
         self.files = QComboBox()
         self.files.setAccessibleName("ファイルで絞り込み")
-        self.files.setMinimumWidth(220)
-        tools.addWidget(self.files, 1)
+        self.files.setMinimumWidth(200)
+        tools.addWidget(self.files, 2)
         self.search = QLineEdit()
         self.search.setPlaceholderText("検索（文字列・分類・ファイル名）  Ctrl+F")
         self.search.setAccessibleName("検索")
         self.search.setClearButtonEnabled(True)
-        tools.addWidget(self.search, 2)
-        top.addLayout(tools)
-        tools = QHBoxLayout()
-        self.chip_review = button("⚠ 要確認だけ", kind="chip", tip="確信度が低い候補や自動処理できない要素だけを表示")
-        self.chip_excluded = button("－ 対象外にしたもの", kind="chip")
+        tools.addWidget(self.search, 3)
+        self.chip_review = button("⚠ 要確認", kind="chip", tip="確信度が低い候補や自動処理できない要素だけを表示",
+                                  name="要確認だけを表示")
+        self.chip_excluded = button("－ 対象外", kind="chip", tip="対象外にしたものだけを表示", name="対象外にしたものだけを表示")
         self.risk_chips = {}
         for b in (self.chip_review, self.chip_excluded):
             b.setCheckable(True)
             tools.addWidget(b)
-        tools.addWidget(QLabel("リスク："))
         for r in RISK_ORDER:
             b = button(RISK_ICON[r], kind="chip", tip=f"リスク「{r}」だけを表示", name=f"リスク{r}で絞り込み")
             b.setCheckable(True)
             self.risk_chips[r] = b
             tools.addWidget(b)
-        tools.addStretch()
         top.addLayout(tools)
-        body_lay.addLayout(top)
+        outer.addLayout(top)
 
         split = QSplitter(Qt.Horizontal)
         split.setChildrenCollapsible(False)
+        split.setHandleWidth(10)
         self.split = split
-        # --- 左: 分類ごとの一覧
+        # --- 左: 分類ごとの一覧（選択バー＋一覧）
         mid = QWidget()
         ml = QVBoxLayout(mid)
-        ml.setContentsMargins(28, 0, 6, 0)
-        hl = QHBoxLayout()
-        hl.addWidget(heading("見つかった情報", 2))
-        hl.addStretch()
-        self.btn_expand = button("すべて開く", kind="link")
-        self.btn_collapse = button("すべて閉じる", kind="link")
-        hl.addWidget(self.btn_expand)
-        hl.addWidget(self.btn_collapse)
-        ml.addLayout(hl)
+        ml.setContentsMargins(28, 0, 4, 0)
+        ml.setSpacing(6)
+        self.selbar = QFrame()
+        self.selbar.setProperty("role", "selbar")
+        self.selbar.setAccessibleName("選択中の行とまとめて行う操作")
+        sb = QHBoxLayout(self.selbar)
+        sb.setContentsMargins(12, 6, 8, 6)
+        sb.setSpacing(6)
+        self.sel_label = QLabel("")
+        self.sel_label.setProperty("role", "selinfo")
+        self.sel_label.setWordWrap(True)
+        self.sel_label.setMinimumWidth(160)
+        sb.addWidget(self.sel_label, 1)
+        self.btn_on = button("対象にする", tip="選んだ行をマスキング対象にします", name="選んだ行を対象にする")
+        self.btn_off = button("対象外にする", tip="選んだ行をマスキングしません", name="選んだ行を対象外にする")
+        self.cmb_method = QComboBox()
+        self.cmb_method.setAccessibleName("置き換え方")
+        self.cmb_method.setToolTip("選んだ行に適用する置き換え方")
+        for m in Method:
+            self.cmb_method.addItem(m.value, m)
+        self.btn_method = button("置き換え方を変更",
+                                 tip="選んだ行の置き換え方を、左で選んだ方式に変更します。"
+                                     "分類の行（例：「氏名（36種類）」）を選ぶと、その分類の全項目が変わります",
+                                 name="選んだ行の置き換え方を変更")
+        self.btn_clear_sel = button("選択を解除", kind="link", name="行の選択を解除")
+        for w in (self.btn_on, self.btn_off, self.cmb_method, self.btn_method, self.btn_clear_sel):
+            sb.addWidget(w)
+        # 選択バーは画面の幅いっぱいに置き、一覧の真上に常に表示する（ボタンが欠けないように）
+        selwrap = QHBoxLayout()
+        selwrap.setContentsMargins(28, 0, 28, 8)
+        selwrap.addWidget(self.selbar)
+        outer.addLayout(selwrap)
         self.tree = QTreeWidget()
         self.tree.setColumnCount(5)
         self.tree.setHeaderLabels(["内容", "回数", "リスク", "置き換え後", "状態"])
         self.tree.setAccessibleName("見つかった情報の一覧")
-        self.tree.setAccessibleDescription("分類ごとにまとめています。チェックを外すとマスキングしません。")
+        self.tree.setAccessibleDescription("分類ごとにまとめています。チェックを外すとマスキングしません。"
+                                           "行を選ぶと、一覧の上の選択バーでまとめて変更できます。")
         self.tree.setUniformRowHeights(True)
-        self.tree.setAlternatingRowColors(True)
+        self.tree.setAlternatingRowColors(False)     # 分類の行に色を付けて区切るため、しま模様は使わない
         self.tree.setSelectionMode(QAbstractItemView.ExtendedSelection)
+        self.tree.setSelectionBehavior(QAbstractItemView.SelectRows)
+        self.tree.setAllColumnsShowFocus(True)
         h = self.tree.header()
         h.setSectionResizeMode(0, QHeaderView.Stretch)
         for c in (1, 2, 4):
             h.setSectionResizeMode(c, QHeaderView.ResizeToContents)
         h.setSectionResizeMode(3, QHeaderView.Interactive)
         self.tree.setColumnWidth(3, 150)
-        h.setMinimumSectionSize(60)
-        ml.addWidget(self.tree)
-        bulk = QHBoxLayout()
-        self.btn_on = button("対象にする", tip="一覧で選んだ行をマスキング対象にします", name="選んだ行を対象にする")
-        self.btn_off = button("対象外にする", tip="一覧で選んだ行をマスキングしません", name="選んだ行を対象外にする")
-        self.cmb_method = QComboBox()
-        self.cmb_method.setAccessibleName("置き換え方")
-        for m in Method:
-            self.cmb_method.addItem(m.value, m)
-        self.btn_method = button("選んだ行の置き換え方を変更",
-                                 tip="一覧で選んだ（青く表示された）行の置き換え方を、左で選んだ方式に変更します。"
-                                     "分類の行（例：「氏名（36種類）」）を選ぶと、その分類の全項目が変わります",
-                                 name="選んだ行の置き換え方を変更")
-        for w in (self.btn_on, self.btn_off, self.cmb_method, self.btn_method):
-            bulk.addWidget(w)
-        bulk.addStretch()
-        ml.addLayout(bulk)
+        h.setMinimumSectionSize(56)
+        ml.addWidget(self.tree, 1)
+        tl = QHBoxLayout()
+        tl.setContentsMargins(2, 0, 2, 0)
+        self.btn_expand = button("すべて開く", kind="link")
+        self.btn_collapse = button("すべて閉じる", kind="link")
+        tl.addStretch()
+        tl.addWidget(self.btn_expand)
+        tl.addWidget(self.btn_collapse)
+        ml.addLayout(tl)
         split.addWidget(mid)
         # --- 右: 詳細
         right = QWidget()
         rl = QVBoxLayout(right)
-        rl.setContentsMargins(6, 0, 32, 0)
+        rl.setContentsMargins(4, 0, 28, 0)
         self.right_layout = rl
         from .preview_widget import PreviewWidget
         self.side_tabs = QTabWidget()
@@ -215,11 +243,20 @@ class ReviewPage(QWidget):
         self.btn_false_pos = button("誤検出として報告", kind="ghost", icon="x",
                                     tip="AIの指摘が誤りであることを記録し、今回は対象外にします（除外辞書の学習候補になります。承認するまで辞書は変わりません）")
         self.btn_false_pos.setVisible(False)
-        brow = QHBoxLayout()
-        for b in (self.btn_toggle, self.btn_learn_dict, self.btn_learn_excl, self.btn_false_pos):
-            brow.addWidget(b)
-        brow.addStretch()
-        dl.addLayout(brow)
+        # 左右に並べるときは 2 段（詳細欄を細くでき、一覧を広くとれる）、上下に並べるときは 1 段にする（v1.6.2）
+        from PySide6.QtWidgets import QBoxLayout
+        self.detail_btns = QBoxLayout(QBoxLayout.TopToBottom)
+        self.detail_btns.setSpacing(4)
+        row1 = QHBoxLayout()
+        row1.addWidget(self.btn_toggle)
+        row1.addStretch()
+        row2 = QHBoxLayout()
+        for b in (self.btn_learn_dict, self.btn_learn_excl, self.btn_false_pos):
+            row2.addWidget(b)
+        row2.addStretch()
+        self.detail_btns.addLayout(row1)
+        self.detail_btns.addLayout(row2)
+        dl.addLayout(self.detail_btns)
         self.side_tabs.addTab(dw, icons.icon("info", W.PAL.muted), "詳細")
         pw = QWidget()
         pl = QVBoxLayout(pw)
@@ -231,12 +268,11 @@ class ReviewPage(QWidget):
         split.addWidget(right)
         split.setStretchFactor(0, 3)
         split.setStretchFactor(1, 2)
-        split.setSizes([780, 460])
-        split.setMinimumHeight(420)
-        self.tree.setMinimumHeight(220)
-        self.detail.setMinimumHeight(160)
-        body_lay.addWidget(split, 1)
-        outer.addWidget(scroll, 1)
+        split.setSizes([800, 440])
+        self.tree.setMinimumHeight(150)
+        self.detail.setMinimumHeight(48)
+        outer.addWidget(split, 1)
+        outer.addSpacing(8)
 
         bar = QFrame()
         bar.setProperty("role", "actionbar")
@@ -252,7 +288,7 @@ class ReviewPage(QWidget):
         bl.addWidget(QLabel("保存先："))
         self.out_dir = QLineEdit()
         self.out_dir.setAccessibleName("保存先フォルダ")
-        self.out_dir.setMinimumWidth(280)
+        self.out_dir.setMinimumWidth(160)
         self.btn_out = button("変更", kind="ghost", icon="folder", tip="保存先フォルダを選びます", name="保存先を変更")
         bl.addWidget(self.out_dir)
         bl.addWidget(self.btn_out)
@@ -267,6 +303,8 @@ class ReviewPage(QWidget):
             b.toggled.connect(self.rebuild)
         self.files.currentIndexChanged.connect(self._file_changed)
         self.tree.itemChanged.connect(self._item_changed)
+        self.tree.itemSelectionChanged.connect(self._update_selbar)
+        self.btn_clear_sel.clicked.connect(self.tree.clearSelection)
         self.tree.currentItemChanged.connect(self._show_detail)
         self.tree.currentItemChanged.connect(lambda *_: self._sync_preview())
         self.side_tabs.currentChanged.connect(lambda *_: self._sync_preview())
@@ -330,10 +368,64 @@ class ReviewPage(QWidget):
         self.rebuild()
 
     def set_compact(self, on: bool):
-        """文字を大きくした場合や画面が狭い場合は、一覧と詳細を上下に並べる。"""
-        self.split.setOrientation(Qt.Vertical if on else Qt.Horizontal)
-        self.split.setMinimumHeight(720 if on else 420)
+        """文字を大きくした場合や画面が狭い場合は、一覧と詳細を上下に並べる。
+
+        どちらの並びでもページ全体はスクロールさせず、一覧（と選択バー）を常に画面内に表示する（v1.6.2）。
+        """
+        vertical = self.split.orientation() == Qt.Vertical
+        if on != vertical:
+            self.split.setOrientation(Qt.Vertical if on else Qt.Horizontal)
+            self._split_touched = False
+            QTimer.singleShot(0, self._apply_split)
+        from PySide6.QtWidgets import QBoxLayout
+        self.detail_btns.setDirection(QBoxLayout.LeftToRight if on else QBoxLayout.TopToBottom)
         self.instructions.setVisible(not on)
+
+    def resizeEvent(self, e):
+        super().resizeEvent(e)
+        # レイアウトが確定してから仕切りの位置を決める
+        QTimer.singleShot(0, self._apply_split)
+
+    def _apply_split(self):
+        """一覧を広く、詳細を狭くする（利用者が仕切りを動かしていない間だけ）。"""
+        if getattr(self, "_split_touched", False):
+            return
+        horiz = self.split.orientation() == Qt.Horizontal
+        total = self.split.width() if horiz else self.split.height()
+        if total <= 0:
+            return
+        r = 0.64 if horiz else 0.56
+        self.split.setSizes([int(total * r), total - int(total * r)])
+        if not hasattr(self, "_split_hooked"):
+            self._split_hooked = True
+            self.split.splitterMoved.connect(lambda *_: setattr(self, "_split_touched", True))
+
+    # ------------------------------------------------------------ 選択バー（v1.6.2）
+    def _update_selbar(self):
+        """一覧の上の選択バーに、選んでいる行の内容を表示し、一括操作の有効・無効を切り替える。"""
+        ids = self._selected_ids()
+        active = bool(ids)
+        for w in (self.btn_on, self.btn_off, self.cmb_method, self.btn_method, self.btn_clear_sel):
+            w.setEnabled(active)
+        if active:
+            what = describe_targets(self.win.job.all_findings(), ids)
+            text = f"選択中：{what}"
+        else:
+            text = "行をクリックして選ぶと、ここでまとめて変更できます（Ctrl／Shift で複数選択。分類の行を選ぶと分類ごと）"
+        self.sel_label.setText(text)
+        if self.selbar.property("active") != active:
+            self.selbar.setProperty("active", active)
+            for w in (self.selbar, self.sel_label):
+                w.style().unpolish(w)
+                w.style().polish(w)
+        if active:
+            announce(self.sel_label, text)
+
+    def _reveal_selection(self):
+        """操作後も、選んだ行が見える位置にスクロールする。"""
+        items = self.tree.selectedItems()
+        if items:
+            self.tree.scrollToItem(items[0])
 
     def _findings(self):
         fs = [f for f in self.win.job.all_findings() if not self._file or f.file == self._file]
@@ -357,7 +449,11 @@ class ReviewPage(QWidget):
         self._building = True
         expanded = {self.tree.topLevelItem(i).data(0, ROLE_KIND) for i in range(self.tree.topLevelItemCount())
                     if self.tree.topLevelItem(i).isExpanded()}
+        # 絞り込みで作り直しても、選んでいた行（分類＋文字列）を選んだままにする
+        selected_keys = {self._row_key(it) for it in self.tree.selectedItems()}
+        self.tree.blockSignals(True)
         self.tree.clear()
+        self.tree.blockSignals(False)
         groups: dict[str, dict[str, list]] = {}
         for f in self._findings():
             groups.setdefault(f.category, {}).setdefault(norm(f.text), []).append(f)
@@ -376,7 +472,10 @@ class ReviewPage(QWidget):
             parent.setFlags(parent.flags() | Qt.ItemIsUserCheckable)
             f0 = parent.font(0)
             f0.setBold(True)
-            parent.setFont(0, f0)
+            for c in range(5):
+                parent.setFont(c, f0)
+            parent.setForeground(1, QBrush(QColor(p.muted)))
+            parent.setForeground(4, QBrush(QColor(p.muted)))
             self.tree.addTopLevelItem(parent)
             for key, fs in sorted(items.items(), key=lambda kv: (-max(f.risk.order for f in kv[1]), -len(kv[1]))):
                 self._add_child(parent, fs, p)
@@ -385,9 +484,31 @@ class ReviewPage(QWidget):
         self._building = False
         self._update_summary()
         if self.tree.topLevelItemCount():
-            self.tree.setCurrentItem(self.tree.topLevelItem(0))
+            from PySide6.QtCore import QItemSelectionModel
+            # 先頭の行を「現在の行」にして詳細を表示するが、選択（一括操作の対象）にはしない
+            self.tree.setCurrentItem(self.tree.topLevelItem(0), 0, QItemSelectionModel.NoUpdate)
+            if selected_keys:
+                self._restore_selection(selected_keys)
         else:
             self.detail.setHtml("<p>表示する項目がありません。絞り込み条件を確認してください。</p>")
+        self._update_selbar()
+
+    @staticmethod
+    def _row_key(it):
+        kind = it.data(0, ROLE_KIND)
+        return (kind, None) if kind != "item" else (it.parent().data(0, ROLE_KIND) if it.parent() else None, it.text(0))
+
+    def _restore_selection(self, keys):
+        self.tree.blockSignals(True)
+        it_iter = []
+        for i in range(self.tree.topLevelItemCount()):
+            parent = self.tree.topLevelItem(i)
+            it_iter.append(parent)
+            it_iter += [parent.child(j) for j in range(parent.childCount())]
+        for it in it_iter:
+            if self._row_key(it) in keys:
+                it.setSelected(True)
+        self.tree.blockSignals(False)
 
     def _add_child(self, parent, fs, p):
         f = fs[0]
@@ -401,11 +522,19 @@ class ReviewPage(QWidget):
         it.setData(0, ROLE_KIND, "item")
         it.setFlags(it.flags() | Qt.ItemIsUserCheckable)
         it.setCheckState(0, Qt.Checked if all(sel) else Qt.Unchecked if not any(sel) else Qt.PartiallyChecked)
-        it.setForeground(2, QBrush(QColor(color(p, RISK_COLOR[risk]))))
-        if review:
-            it.setForeground(4, QBrush(QColor(p.warn)))
+        # 赤は分類の行（最も高いリスク）だけに使い、各行のリスクは控えめな色で示す（記号＋文字は残す）
+        it.setForeground(1, QBrush(QColor(p.muted)))
+        it.setForeground(2, QBrush(QColor(p.muted)))
         it.setToolTip(0, f.text)
         parent.addChild(it)
+        self._color_row(it, any(sel), review)
+
+    def _color_row(self, it, on: bool, review: bool):
+        """置き換え後・状態の列を、意味に合わせた色にする（マスキング＝緑、対象外＝灰、要確認＝橙）。"""
+        p = self.win.pal
+        state = QColor(p.muted if not on else (p.warn if review else p.ok))
+        it.setForeground(4, QBrush(state))
+        it.setForeground(3, QBrush(QColor(p.text if on else p.muted)))
 
     def _update_parent(self, parent):
         n = parent.childCount()
@@ -500,6 +629,7 @@ class ReviewPage(QWidget):
         t4 = "－ 対象外" if not any(sel) else ("⚠ 要確認" if review else "● マスキング")
         if it.text(4) != t4:
             it.setText(4, t4)
+            self._color_row(it, any(sel), review)
 
     def _quick_update(self, item):
         """チェックした行（と親）だけ先に表示を更新する。置き換え後の番号は flush で確定。"""
@@ -544,6 +674,13 @@ class ReviewPage(QWidget):
         if review:
             text += f"　⚠ 要確認：{review} 箇所。"
         self.summary.setText(text)
+        self.pill_total.setText(f"{len(fs)} 箇所・{uniq} 種類（{len(job.files)} ファイル）")
+        self.pill_on.setText(f"● マスキング対象 {on}")
+        self.pill_crit.setText(f"▲▲ 最高 {crit}")
+        self.pill_crit.setVisible(bool(crit))
+        self.pill_review.setText(f"⚠ 要確認 {review}")
+        self.pill_review.setVisible(bool(review))
+        self.title.setAccessibleDescription(text)
         self.btn_mask.setEnabled(any(f.status != Status.FAILED for f in job.files))
 
     # ------------------------------------------------------------ 操作
@@ -592,6 +729,7 @@ class ReviewPage(QWidget):
             return
         self.win.job.set_selected(ids, on)
         self._refresh_texts()
+        self._reveal_selection()
         what = describe_targets(self.win.job.all_findings(), ids)
         self.banner.show_message("ok", f"{what}を{'マスキング対象にしました' if on else '対象外にしました'}。")
 
@@ -609,6 +747,7 @@ class ReviewPage(QWidget):
                 return
         n = self.win.job.set_method(ids, m, custom)
         self._refresh_texts()
+        self._reveal_selection()
         what = describe_targets(self.win.job.all_findings(), ids)
         if n < len(ids):
             self.banner.show_message("info", f"{what}のうち、パスワード等の認証情報以外を「{m.value}」に変更しました"
