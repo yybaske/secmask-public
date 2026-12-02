@@ -16,7 +16,7 @@ body:
     id: version
     attributes:
       label: SecMask の版
-      placeholder: "例：1.6.0（インストーラー版／ポータブル版）"
+      placeholder: "例：1.6.1（インストーラー版／ポータブル版）"
     validations:
       required: true
   - type: dropdown

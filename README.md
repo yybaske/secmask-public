@@ -63,7 +63,7 @@ SecMask は、こうした情報を **自動で見つけ**、**利用者が確�
 ダウンロードしたファイルが改ざんされていないかは、Releases の `SHA256SUMS.txt` と照合して確認できます。
 
 ```powershell
-Get-FileHash .\SecMask-Setup-1.6.0.exe -Algorithm SHA256
+Get-FileHash .\SecMask-Setup-1.6.1.exe -Algorithm SHA256
 ```
 
 ## 基本的な使い方
@@ -104,7 +104,7 @@ Releases の配布ファイルにコード署名がない場合、Windows SmartS
 
 ## Code signing policy
 
-> 現在の配布ファイル（v1.6.0 まで）は未署名です。SignPath Foundation の無償コード署名を申請予定で、以下は署名を導入した後の方針です。
+> 現在の配布ファイル（v1.6.1 まで）は未署名です。SignPath Foundation の無償コード署名を申請予定で、以下は署名を導入した後の方針です。
 
 Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
 

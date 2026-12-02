@@ -1,5 +1,20 @@
 # 変更履歴
 
+## v1.6.1（2026-12-02）
+
+v1.6.0 の不具合修正版です。設定フォルダ（`%APPDATA%\SecMask-1.6`）とインストール先「SecMask 1.6」は v1.6.0 と同じで、
+上書きインストールすると設定・辞書・処理履歴をそのまま引き継ぎます。
+
+### 修正
+- 確認画面の「置き換え方を変更」を押すと、選んだ方式にかかわらず「想定外のエラー（AttributeError）」になり、置き換え方を変更できなかった問題。
+  （画面の部品が方式を文字列で返していたため。`MaskJob.set_method` も文字列で渡された方式を受け付けるようにした）
+
+### 開発環境（配布物には影響なし）
+- CI：プルリクエストで gitleaks が権限不足（403）で失敗していた問題を修正（`pull-requests: read` を付与）。
+- GitHub Actions を更新（checkout v7.0.1・setup-python v7.1.0・upload-artifact v7.0.2・download-artifact v8.0.2・gitleaks-action v3.0.0・action-gh-release v3.0.4）。
+- Dependabot：Actions の更新を 1 つのプルリクエストにまとめる。python-dateutil 3.x は botocore が未対応のため除外。
+- README に「Code signing policy」を追加（SignPath Foundation の無償コード署名に申請するための記載）。
+
 ## v1.6.0（2026-12-01）— 最初の一般公開版
 
 GitHub で一般公開する最初の版です（v1.5.0 をもとに、公開に必要なライセンス対応・配布物・品質評価・文書を整備）。

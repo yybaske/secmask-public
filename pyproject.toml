@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "secmask"
-version = "1.6.0"
+version = "1.6.1"
 description = "業務資料の個人情報・機密情報をローカルで検出・マスキング・再検証するツール"
 requires-python = ">=3.10"
 license = "AGPL-3.0-or-later"

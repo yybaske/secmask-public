@@ -75,8 +75,8 @@ build\build_windows.bat
 成果物：
 
 ```
-dist\SecMask-Setup-1.6.0.exe      インストーラー（Inno Setup がある場合）
-dist\SecMask-1.6.0-portable.zip   インストール不要版
+dist\SecMask-Setup-1.6.1.exe      インストーラー（Inno Setup がある場合）
+dist\SecMask-1.6.1-portable.zip   インストール不要版
 dist\SecMask\SecMask.exe          GUI（コンソールなし）
 dist\SecMask\secmask-cli.exe      CLI
 ```
