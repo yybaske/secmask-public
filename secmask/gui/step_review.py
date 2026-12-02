@@ -32,6 +32,25 @@ ROLE_IDS = Qt.UserRole + 1
 ROLE_KIND = Qt.UserRole + 2
 
 
+def describe_targets(findings, ids) -> str:
+    """一括操作の対象を「氏名 36 種類・40 か所、住所 2 種類・2 か所」のように分類ごとに要約する（v1.6.2）。
+
+    利用者が、どの行に操作が適用されたのかを確認できるようにする。
+    """
+    ids = set(ids)
+    by_cat: dict[str, list] = {}
+    for f in findings:
+        if f.id in ids:
+            by_cat.setdefault(f.category, []).append(f)
+    parts = []
+    for cid, fs in by_cat.items():
+        kinds = len({norm(f.text) for f in fs})
+        parts.append(f"{get_category(cid).name} {kinds} 種類・{len(fs)} か所")
+    if len(parts) > 3:
+        parts = parts[:3] + [f"ほか {len(parts) - 3} 分類"]
+    return "、".join(parts)
+
+
 class ManualAddDialog(QDialog):
     def __init__(self, parent):
         super().__init__(parent)
@@ -164,7 +183,9 @@ class ReviewPage(QWidget):
         self.cmb_method.setAccessibleName("置き換え方")
         for m in Method:
             self.cmb_method.addItem(m.value, m)
-        self.btn_method = button("置き換え方を変更", tip="一覧で選んだ行の置き換え方を、左で選んだ方式に変更します",
+        self.btn_method = button("選んだ行の置き換え方を変更",
+                                 tip="一覧で選んだ（青く表示された）行の置き換え方を、左で選んだ方式に変更します。"
+                                     "分類の行（例：「氏名（36種類）」）を選ぶと、その分類の全項目が変わります",
                                  name="選んだ行の置き換え方を変更")
         for w in (self.btn_on, self.btn_off, self.cmb_method, self.btn_method):
             bulk.addWidget(w)
@@ -552,26 +573,32 @@ class ReviewPage(QWidget):
                                     QMessageBox.Yes | QMessageBox.No, QMessageBox.No) == QMessageBox.Yes
 
     def _selected_ids(self):
+        # 一括操作は、一覧で選択（強調表示）された行だけを対象にする。
+        # 選択がないときに「最後にクリックした行」へ黙って適用すると、利用者が意図しない行だけが変わるため（v1.6.2）
         ids = []
-        items = self.tree.selectedItems() or ([self.tree.currentItem()] if self.tree.currentItem() else [])
-        for it in items:
+        for it in self.tree.selectedItems():
             ids += it.data(0, ROLE_IDS) or []
         return list(dict.fromkeys(ids))
+
+    NO_SELECTION = ("一覧で行を選んでから押してください（行の文字の部分をクリックすると選択されます。Shift／Ctrl で複数選択、"
+                    "分類の行（例：「氏名（36種類）」）を選ぶとその分類の全項目が対象になります）。")
 
     def _set_rows(self, on):
         ids = self._selected_ids()
         if not ids:
-            self.banner.show_message("info", "一覧で行を選んでから押してください（Shift／Ctrl で複数選択できます）。")
+            self.banner.show_message("info", self.NO_SELECTION)
             return
         if not on and not self._confirm_off(ids):
             return
         self.win.job.set_selected(ids, on)
         self._refresh_texts()
+        what = describe_targets(self.win.job.all_findings(), ids)
+        self.banner.show_message("ok", f"{what}を{'マスキング対象にしました' if on else '対象外にしました'}。")
 
     def _change_method(self):
         ids = self._selected_ids()
         if not ids:
-            self.banner.show_message("info", "一覧で行を選んでから押してください。")
+            self.banner.show_message("info", self.NO_SELECTION)
             return
         # PySide6 は str を継承した Enum を項目データから取り出すと、ただの str で返す。Method に戻してから使う
         m = Method(self.cmb_method.currentData())
@@ -582,10 +609,12 @@ class ReviewPage(QWidget):
                 return
         n = self.win.job.set_method(ids, m, custom)
         self._refresh_texts()
+        what = describe_targets(self.win.job.all_findings(), ids)
         if n < len(ids):
-            self.banner.show_message("info", "パスワード等の認証情報は、安全のため「固定文字置換」か「完全削除」だけ選べます。それ以外は変更しました。")
+            self.banner.show_message("info", f"{what}のうち、パスワード等の認証情報以外を「{m.value}」に変更しました"
+                                             "（認証情報は、安全のため「固定文字置換」か「完全削除」だけ選べます）。")
         else:
-            self.banner.show_message("ok", f"置き換え方を「{m.value}」に変更しました。")
+            self.banner.show_message("ok", f"{what}の置き換え方を「{m.value}」に変更しました。")
 
     def _toggle_current(self):
         it = self.tree.currentItem()

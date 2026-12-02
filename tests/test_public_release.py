@@ -162,7 +162,40 @@ def test_change_method_button(store, tmp_path):
                            banner=SimpleNamespace(show_message=lambda kind, msg: messages.append((kind, msg))))
     ReviewPage._change_method(page)
     assert messages and messages[-1][0] == "ok" and Method.DELETE.value in messages[-1][1]
+    assert "メールアドレス 1 種類・1 か所" in messages[-1][1]          # どこに適用したかを表示する（v1.6.2）
     assert all(f.method is Method.DELETE for f in job.all_findings() if f.id in ids)
+
+
+def test_describe_targets_groups_by_category():
+    from types import SimpleNamespace as F
+    from secmask.gui.step_review import describe_targets
+    fs = [F(id=1, category="PERSON", text="小山"), F(id=2, category="PERSON", text="小山"),
+          F(id=3, category="PERSON", text="小林"), F(id=4, category="EMAIL", text="a@example.com"),
+          F(id=5, category="EMAIL", text="b@example.com")]
+    s = describe_targets(fs, [1, 2, 3, 4])
+    assert "氏名 2 種類・3 か所" in s and "メールアドレス 1 種類・1 か所" in s
+
+
+def test_bulk_actions_need_highlighted_rows():
+    """行を選んでいないとき、最後にクリックした行へ黙って適用しない（v1.6.2）。"""
+    pytest.importorskip("PySide6")
+    import os
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    from types import SimpleNamespace
+    from PySide6.QtWidgets import QApplication, QTreeWidget, QTreeWidgetItem
+    from secmask.gui.step_review import ROLE_IDS, ReviewPage
+    QApplication.instance() or QApplication([])
+    tree = QTreeWidget()
+    a, b = QTreeWidgetItem(["山形市"]), QTreeWidgetItem(["氏名"])
+    a.setData(0, ROLE_IDS, [1])
+    b.setData(0, ROLE_IDS, [2, 3])
+    tree.addTopLevelItems([a, b])
+    tree.setCurrentItem(a)
+    tree.clearSelection()                                  # 「現在の行」はあるが、選択（強調表示）はない
+    page = SimpleNamespace(tree=tree)
+    assert ReviewPage._selected_ids(page) == []
+    b.setSelected(True)
+    assert ReviewPage._selected_ids(page) == [2, 3]
 
 
 def test_ensure_unicode_output_keeps_japanese_capable_streams():
