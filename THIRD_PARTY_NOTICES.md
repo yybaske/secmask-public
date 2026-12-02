@@ -5,7 +5,7 @@ SecMask の Windows 版（インストーラー版・ポータブル版）には
 
 - 同梱されているライセンス文書の全文は、インストール先（またはポータブル版を展開したフォルダ）の
   `licenses\` フォルダにあります。一覧は `licenses\INDEX.txt` です（ビルド時に `tools/collect_licenses.py` で自動生成）。
-- 下表の版は SecMask 1.6.1 のビルド時点のものです。正確な版は `licenses\INDEX.txt` を参照してください。
+- 下表の版は SecMask 1.6.2 のビルド時点のものです。正確な版は `licenses\INDEX.txt` を参照してください。
 
 ## 同梱しているもの
 

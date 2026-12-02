@@ -1,7 +1,7 @@
 ﻿; ============================================================
 ;  SecMask インストーラー定義（Inno Setup 6）
 ;  作成: build\build_windows.bat（Inno Setup がある場合に自動実行）
-;        または  "%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe" /DAppVersion=1.6.1 installer\secmask.iss
+;        または  "%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe" /DAppVersion=1.6.2 installer\secmask.iss
 ;  方針:
 ;   - 管理者権限は不要（ユーザーごとのインストール。%LOCALAPPDATA%\Programs\SecMask 1.6）
 ;   - 画面は日本語。スタートメニュー・デスクトップ・「送る」メニューにショートカット
@@ -12,7 +12,7 @@
 ;     （旧版のインストール・設定・履歴は変更しない）
 ; ============================================================
 #ifndef AppVersion
-  #define AppVersion "1.6.1"
+  #define AppVersion "1.6.2"
 #endif
 #define AppName "SecMask 1.6"
 #define AppJaName "SecMask 機密情報マスキングツール 1.6"
