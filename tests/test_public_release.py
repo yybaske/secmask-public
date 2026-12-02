@@ -121,6 +121,50 @@ def test_cli_output_on_non_japanese_codepage(tmp_path):
     assert "社外共有用" in r.stdout.decode("utf-8")
 
 
+def _scanned_job(store, tmp_path):
+    from secmask.pipeline import MaskJob
+    p = tmp_path / "t.txt"
+    p.write_text("担当は山田太郎様、連絡先 taro.yamada@kakuu-shoji.example\n", encoding="utf-8")
+    job = MaskJob(store, "external", ocr=False)
+    job.add_paths([str(p)])
+    job.scan()
+    assert job.all_findings()
+    return job
+
+
+def test_set_method_accepts_string(store, tmp_path):
+    from secmask.core.models import Method
+    job = _scanned_job(store, tmp_path)
+    ids = [f.id for f in job.all_findings() if f.category == "EMAIL"]
+    assert job.set_method(ids, "完全削除") == len(ids)
+    assert all(f.method is Method.DELETE for f in job.all_findings() if f.id in ids)
+
+
+def test_change_method_button(store, tmp_path):
+    """確認画面の「置き換え方を変更」で AttributeError にならない（PySide6 が Method を str で返す問題, v1.6.0）。"""
+    pytest.importorskip("PySide6")
+    import os
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    from types import SimpleNamespace
+    from PySide6.QtWidgets import QApplication, QComboBox
+    from secmask.core.models import Method
+    from secmask.gui.step_review import ReviewPage
+    QApplication.instance() or QApplication([])
+    job = _scanned_job(store, tmp_path)
+    ids = [f.id for f in job.all_findings() if f.category == "EMAIL"]
+    cmb = QComboBox()
+    for m in Method:                                   # 画面と同じ作り方
+        cmb.addItem(m.value, m)
+    cmb.setCurrentIndex(cmb.findText(Method.DELETE.value))
+    messages = []
+    page = SimpleNamespace(cmb_method=cmb, win=SimpleNamespace(job=job), _selected_ids=lambda: ids,
+                           _refresh_texts=lambda: None,
+                           banner=SimpleNamespace(show_message=lambda kind, msg: messages.append((kind, msg))))
+    ReviewPage._change_method(page)
+    assert messages and messages[-1][0] == "ok" and Method.DELETE.value in messages[-1][1]
+    assert all(f.method is Method.DELETE for f in job.all_findings() if f.id in ids)
+
+
 def test_ensure_unicode_output_keeps_japanese_capable_streams():
     import io
     from secmask.cli import ensure_unicode_output

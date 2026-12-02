@@ -573,7 +573,8 @@ class ReviewPage(QWidget):
         if not ids:
             self.banner.show_message("info", "一覧で行を選んでから押してください。")
             return
-        m = self.cmb_method.currentData()
+        # PySide6 は str を継承した Enum を項目データから取り出すと、ただの str で返す。Method に戻してから使う
+        m = Method(self.cmb_method.currentData())
         custom = ""
         if m == Method.CUSTOM:
             custom, ok = QInputDialog.getText(self, "任意の文字に置き換え", "置き換え後の文字列：")

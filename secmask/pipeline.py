@@ -704,6 +704,7 @@ class MaskJob:
 
     def set_method(self, ids: Iterable[int], method: Method, custom_text: str = "") -> int:
         ids = set(ids)
+        method = Method(method)   # 文字列（"固定文字置換" 等）で渡されても Method として保存する
         n = 0
         for f in self.all_findings():
             if f.id in ids:
