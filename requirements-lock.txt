@@ -2,8 +2,8 @@
 # 更新手順: requirements-dev.txt を変更 → 仮想環境で `pip install -r requirements-dev.txt` → テスト・評価・ライセンス確認
 #           → `pip freeze` の結果でこのファイルを更新（Dependabot の PR もこのファイルを更新する）
 altgraph==0.17.5
-boto3==1.44.13
-botocore==1.44.13
+boto3==1.44.19
+botocore==1.44.19
 cffi==2.1.1
 colorama==0.4.6
 cryptography==50.0.2
